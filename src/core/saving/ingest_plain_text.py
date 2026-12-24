@@ -4,11 +4,16 @@ PLAIN_TEXT_EXTENSIONS = {
     ".csv",
     ".json",
     ".jsonl",
+    ".log",
     ".markdown",
     ".md",
     ".ndjson",
+    ".org",
+    ".rst",
+    ".srt",
     ".tsv",
     ".txt",
+    ".vtt",
 }
 
 PLAIN_TEXT_CONTENT_TYPES = {

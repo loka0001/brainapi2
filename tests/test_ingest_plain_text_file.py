@@ -75,6 +75,20 @@ def test_plain_text_classification_and_utf8_decode():
     assert not is_blank_plain_text("notes.txt", "hello")
 
 
+@pytest.mark.parametrize("extension", ["srt", "vtt", "rst", "org", "log"])
+def test_more_text_formats_take_the_plain_text_path(extension):
+    # Not UTF-8 and mostly unprintable as latin-1: only the extension can decide.
+    legacy = "Встреча".encode("cp866") * 4
+    for content_type in ("text/plain", "application/octet-stream", "", None):
+        for content in (None, b"Halvorsen Dynamics", legacy):
+            assert uses_plain_text_ingest(
+                "b", f"notes.{extension}", content_type, content
+            )
+        assert not uses_plain_text_ingest(
+            "b", f"notes.{extension}", content_type, b"\x00binary"
+        )
+
+
 def test_spreadsheet_uploads_keep_text_fallback_after_importer(monkeypatch):
     monkeypatch.setenv("SPREADSHEET_EXPERIMENT_BRAINS", "sheet-brain")
     assert is_spreadsheet_upload("rows.csv", "text/csv")
