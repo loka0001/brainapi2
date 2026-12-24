@@ -40,6 +40,8 @@ _RELATIVE_PATTERNS = (
     (re.compile(r"^next\s+week$", re.I), lambda ref: ref + timedelta(days=7)),
     (re.compile(r"^last\s+month$", re.I), lambda ref: _shift_months(ref, -1)),
     (re.compile(r"^next\s+month$", re.I), lambda ref: _shift_months(ref, 1)),
+    (re.compile(r"^last\s+year$", re.I), lambda ref: _shift_months(ref, -12)),
+    (re.compile(r"^next\s+year$", re.I), lambda ref: _shift_months(ref, 12)),
     (
         re.compile(r"^(\d+)\s+days?\s+ago$", re.I),
         lambda ref, m: ref - timedelta(days=int(m.group(1))),
@@ -51,6 +53,26 @@ _RELATIVE_PATTERNS = (
     (
         re.compile(r"^(\d+)\s+weeks?\s+ago$", re.I),
         lambda ref, m: ref - timedelta(weeks=int(m.group(1))),
+    ),
+    (
+        re.compile(r"^in\s+(\d+)\s+weeks?$", re.I),
+        lambda ref, m: ref + timedelta(weeks=int(m.group(1))),
+    ),
+    (
+        re.compile(r"^(\d+)\s+months?\s+ago$", re.I),
+        lambda ref, m: _shift_months(ref, -int(m.group(1))),
+    ),
+    (
+        re.compile(r"^in\s+(\d+)\s+months?$", re.I),
+        lambda ref, m: _shift_months(ref, int(m.group(1))),
+    ),
+    (
+        re.compile(r"^(\d+)\s+years?\s+ago$", re.I),
+        lambda ref, m: _shift_months(ref, -12 * int(m.group(1))),
+    ),
+    (
+        re.compile(r"^in\s+(\d+)\s+years?$", re.I),
+        lambda ref, m: _shift_months(ref, 12 * int(m.group(1))),
     ),
 )
 
@@ -125,10 +147,14 @@ def resolve_relative_date(
         match = pattern.match(cleaned)
         if not match:
             continue
-        if match.lastindex:
-            resolved = resolver(ref, match)
-        else:
-            resolved = resolver(ref)
+        try:
+            if match.lastindex:
+                resolved = resolver(ref, match)
+            else:
+                resolved = resolver(ref)
+        except (OverflowError, ValueError):
+            # The shift leaves the years a datetime can hold ("9999 years ago").
+            return cleaned
         return resolved.strftime("%d/%m/%Y")
 
     weekday_match = re.match(r"^(last|this|next)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$", cleaned, re.I)
