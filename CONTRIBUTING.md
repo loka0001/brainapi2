@@ -120,6 +120,17 @@ Notes:
 - If you change `pyproject.toml` dependencies, discuss it in the issue first. The repository keeps both `poetry.lock` and `uv.lock` in sync (`poetry check --lock` and `uv lock --check` must pass).
 - There is no code formatter configured for Python. Follow the style of the file you are editing, and do not reformat code you did not change. Do not add new pylint warnings to the code you touch.
 
+### Markdown links
+
+If you changed the README or a file under `docs/` or `deploy/`:
+
+```sh
+python scripts/check_markdown_links.py              # relative links and #anchors
+python scripts/check_markdown_links.py --external   # also requests http(s) links
+```
+
+It prints `file:line: link: reason` for each broken link and exits with 1 if there are any. Pass files or folders to check only those.
+
 ### Evaluation and benchmark helpers
 
 Only if you changed `evals/` or `benchmarks/`:
